@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Profile - Hoàng Phi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #4b6cb7, #182848 30%, #050a1d);
+      color: #f7f9ff;
+      overflow: auto;
+      cursor: default;
+    }
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 30px;
+    }
+    .card {
+      width: min(100%, 900px);
+      background: rgba(12, 20, 48, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 32px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      padding: 36px;
+    }
+    .profile {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #b8d5ff;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .title {
+      font-size: clamp(2.3rem, 4vw, 4rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+    }
+    .subtitle {
+      font-size: 1rem;
+      color: #c7d7ff;
+      max-width: 630px;
+      line-height: 1.7;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .buttons a,
+    .gift-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-family: inherit;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      color: #fff;
+      text-decoration: none;
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+      box-shadow: 0 18px 40px rgba(28, 54, 117, 0.2);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .buttons a:hover,
+    .gift-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 46px rgba(35, 92, 206, 0.3);
+    }
+    .btn-facebook { background: #1877f2; }
+    .btn-zalo { background: #0068ff; }
+    .btn-behance { background: #1473e6; }
+    .btn-linkedin { background: #0a66c2; }
+    .gift-btn {
+      background: linear-gradient(135deg, #f86cc0, #ffcc33);
+      color: #101018;
+    }
+    .profile-card {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .avatar-frame {
+      width: 260px;
+      height: 260px;
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 50px rgba(0,0,0,0.18);
+      background: linear-gradient(135deg, #1a2a58, #0c142b);
+      display: grid;
+      place-items: center;
+    }
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-label {
+      margin-top: 18px;
+      color: #a9c4ff;
+      cursor: default;
+    }
+    .sparkle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.2), transparent 25%),
+                  radial-gradient(circle at bottom right, rgba(255, 76, 192, 0.18), transparent 22%);
+      opacity: 0.9;
+    }
+    canvas.fireworks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .message-section {
+      margin-top: 24px;
+      padding: 28px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px);
+    }
+    .message-form {
+      display: grid;
+      gap: 20px;
+      max-width: 100%;
+    }
+    .message-form h2 {
+      font-size: 1.55rem;
+      color: #f3f8ff;
+      letter-spacing: -0.02em;
+    }
+    .form-row {
+      display: grid;
+      gap: 18px;
+    }
+    .form-group {
+      display: grid;
+      gap: 10px;
+    }
+    .form-group label {
+      color: #c7d7ff;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(9, 17, 42, 0.88);
+      color: #f7f9ff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+      transition: background .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      background: rgba(12, 24, 62, 0.98);
+      border-color: rgba(96, 159, 255, 0.45);
+      box-shadow: 0 0 20px rgba(96, 159, 255, 0.18);
+    }
+    .form-group textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+    .message-form button {
+      width: fit-content;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #5f8dff, #16c1ff);
+      color: #101018;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 18px 36px rgba(22, 193, 255, 0.22);
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .message-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 42px rgba(22, 193, 255, 0.28);
+    }
+    .clicker-section {
+      margin: 28px 0 34px;
+      padding: 0 24px;
+    }
+    .clicker-card {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(13, 29, 68, 0.98), rgba(8, 16, 40, 0.96));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(18px);
+      text-align: center;
+    }
+    .clicker-card h2 {
+      font-size: clamp(2rem, 2.7vw, 3rem);
+      margin-bottom: 12px;
+      color: #f8fbff;
+    }
+    .clicker-subtitle {
+      color: #c7d7ff;
+      line-height: 1.75;
+      margin: 0 auto 24px;
+      max-width: 700px;
+    }
+    .clicker-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .clicker-stats div {
+      padding: 22px 18px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+      color: #f7f9ff;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .clicker-stats div:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.12);
+    }
+    .clicker-stats div span {
+      display: block;
+      margin-top: 10px;
+      font-size: clamp(2.5rem, 4vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .clicker-btn-start {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 22px;
+      padding: 16px 0;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #5f8dff, #16c1ff);
+      color: #101018;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 22px 42px rgba(22, 193, 255, 0.28);
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .clicker-btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 48px rgba(22, 193, 255, 0.34);
+    }
+    .clicker-btn-start:active {
+      transform: scale(0.98);
+    }
+    .click-zone {
+      width: min(100%, 480px);
+      max-width: 480px;
+      height: 260px;
+      margin: 0 auto;
+      border-radius: 40px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ff5f4d, #ffb241);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 26px 60px rgba(255, 107, 35, 0.22);
+      color: #ffffff;
+      font-size: clamp(2.4rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+    }
+    .click-zone:hover {
+      transform: scale(1.02);
+      box-shadow: 0 28px 68px rgba(255, 107, 35, 0.28);
+    }
+    .click-zone.active {
+      background: linear-gradient(135deg, #ff774d, #ffaa33);
+    }
+    .click-zone.click-feedback {
+      transform: scale(0.95);
+      background: linear-gradient(135deg, #ffb24d, #ff4d4d);
+      box-shadow: 0 18px 34px rgba(255, 99, 38, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="hero">
+        <div class="profile">
+          <div class="badge">NEMI - Nhân viên media</div>
+          <h1 class="title">Hoàng Phi</h1>
+          <p class="subtitle">
+            Digital Profile hiện đại dành cho cá nhân. Khám phá thông tin của tôi, kết nối qua Facebook,
+            Zalo và LinkedIn, và nhận một bất ngờ nhỏ khi bạn bấm nút 'Tặng quà'.
+          </p>
+          <div class="buttons">
+            <a class="btn-facebook" href="https://facebook.com/bahoangphi2nd" target="_blank" rel="noreferrer">Facebook</a>
+            <a class="btn-zalo" href="https://zalo.me/0903496373" target="_blank" rel="noreferrer">Zalo</a>
+            <a class="btn-behance" href="https://www.behance.net/phiba1" target="_blank" rel="noreferrer">Behance</a>
+            <button class="gift-btn" id="giftButton">Tặng quà</button>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="sparkle"></div>
+         
+          <div class="avatar-frame">
+            <img src="avatar.jpg" alt="Avatar Hoàng Phi" />
+          </div>
+
+          <div class="avatar-label">Ảnh đại diện</div>
+        </div>
+      </div>
+
+      <div class="message-section">
+        <form class="message-form" id="messageForm">
+          <h2>Để lại lời nhắn</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Tên người gửi</label>
+              <input type="text" id="name" name="name" placeholder="Nhập tên của bạn" required />
+            </div>
+            <div class="form-group">
+              <label for="content">Nội dung</label>
+              <textarea id="content" name="content" placeholder="Viết lời nhắn của bạn..." required></textarea>
+            </div>
+          </div>
+          <button type="submit">Gửi</button>
+        </form>
+      </div>
+
+      <div class="clicker-section">
+        <div class="clicker-card">
+          <h2>Bấm nhanh tay</h2>
+          <p class="clicker-subtitle">
+            Nhấn Bắt đầu rồi click vào ô bên dưới càng nhanh càng tốt trong 10 giây. 
+            Sau khi kết thúc, tổng điểm của bạn sẽ được hiển thị.
+          </p>
+          <div class="clicker-stats">
+            <div>
+              Thời gian còn lại
+              <span id="timerDisplay">10</span>
+            </div>
+            <div>
+              Điểm hiện tại
+              <span id="scoreDisplay">0</span>
+            </div>
+          </div>
+          <button class="clicker-btn-start" id="startGameBtn">Bắt đầu</button>
+          <div class="click-zone" id="clickZone">CLICK</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <canvas class="fireworks" id="fireworksCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("fireworksCanvas");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+    const fireworks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(x, y, angle, speed, hue) {
+        this.x = x; this.y = y;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.size = 2 + Math.random() * 2;
+        this.hue = hue;
+        this.gravity = 0.04 + Math.random() * 0.02;
+        this.decay = 0.015 + Math.random() * 0.01;
+      }
+      update() {
+        this.vx *= 0.98;
+        this.vy *= 0.98;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(this.alpha, 0);
+        ctx.fillStyle = `hsl(${this.hue}, 95%, 62%)`;
+        ctx.shadowColor = `hsla(${this.hue}, 95%, 70%, ${this.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function createFirework(x, y) {
+      const hue = Math.floor(Math.random() * 25) + 10; // vàng -> đỏ
+      for (let i = 0; i < 140; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 4;
+        particles.push(new Particle(x, y, angle, speed, hue));
+      }
+    }
+
+    function triggerFireworks() {
+      const baseX = Math.random() * canvas.width * 0.7 + canvas.width * 0.15;
+      const baseY = Math.random() * canvas.height * 0.4 + canvas.height * 0.15;
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFirework(
+            baseX + (Math.random() - 0.5) * 180,
+            baseY + (Math.random() - 0.5) * 180
+          );
+        }, 120 * i);
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+        particle.update();
+
+        if (particle.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        particle.draw();
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    document.getElementById("giftButton").addEventListener("click", () => {
+      triggerFireworks();
+    });
+
+    document.getElementById("messageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const content = document.getElementById("content").value.trim();
+      const text = `Lời nhắn mới từ <b>${name || "Người gửi"}</b>:\n\n${content}`;
+
+      const TELEGRAM_BOT_TOKEN = "8038487615:AAHCtIr_Nc7Cxeas3zmzz8BJOuqaroPFGbA";
+      const TELEGRAM_CHAT_ID = "8110498493";
+      const TELEGRAM_API_URL = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+
+      try {
+        const response = await fetch(TELEGRAM_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text,
+            parse_mode: "HTML"
+          })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          throw new Error(result.description || "Không gửi được tin nhắn.");
+        }
+
+        alert("Gửi thành công");
+        e.target.reset();
+        triggerFireworks();
+      } catch (error) {
+        console.error("Telegram API error:", error);
+        alert("Gửi thất bại. Vui lòng thử lại sau.");
+      }
+    });
+
+    const startGameBtn = document.getElementById("startGameBtn");
+    const clickZone = document.getElementById("clickZone");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+
+    let clickScore = 0;
+    let remainingTime = 10;
+    let gameInterval = null;
+    let gameActive = false;
+
+    function resetClickerGame() {
+      clickScore = 0;
+      remainingTime = 10;
+      gameActive = false;
+      timerDisplay.textContent = remainingTime;
+      scoreDisplay.textContent = clickScore;
+      startGameBtn.textContent = "Bắt đầu";
+      clickZone.classList.remove("active");
+    }
+
+    function endClickerGame() {
+      gameActive = false;
+      clearInterval(gameInterval);
+      startGameBtn.textContent = "Chơi lại";
+      clickZone.classList.remove("active");
+      alert(`Kết thúc! Bạn đạt ${clickScore} điểm.`);
+    }
+
+    function startClickerGame() {
+      if (gameActive) return;
+      resetClickerGame();
+      gameActive = true;
+      startGameBtn.textContent = "Đang chạy...";
+      clickZone.classList.add("active");
+
+      gameInterval = setInterval(() => {
+        remainingTime -= 1;
+        timerDisplay.textContent = remainingTime;
+        if (remainingTime <= 0) {
+          endClickerGame();
+        }
+      }, 1000);
+    }
+
+    startGameBtn.addEventListener("click", startClickerGame);
+
+    clickZone.addEventListener("click", () => {
+      if (!gameActive) return;
+      clickScore += 1;
+      scoreDisplay.textContent = clickScore;
+      clickZone.classList.add("click-feedback");
+      setTimeout(() => clickZone.classList.remove("click-feedback"), 100);
+    });
+    resetClickerGame();
+  </script>
+  
+</body>
+</html>
